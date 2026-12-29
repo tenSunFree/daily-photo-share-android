@@ -14,6 +14,7 @@ enum class TodayError { LoadFailed }
 /** What the user (or the screen lifecycle) asks for. */
 sealed interface TodayIntent {
     data object Refresh : TodayIntent
+    data object StopObserving : TodayIntent
     data object CaptureClicked : TodayIntent
     data object SelectPhotosForLineClicked : TodayIntent
 }

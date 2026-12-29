@@ -10,6 +10,7 @@ import com.sun.daily_photo_share_android.core.model.TodaySummary
 import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
@@ -134,6 +135,31 @@ class TodayViewModelTest {
             requested,
         )
         assertEquals(LocalDate.of(2026, 9, 20), vm.state.value.summary?.date)
+    }
+
+    @Test
+    fun stopObserving_cancelsCollection_andRefreshRestartsIt() {
+        var started = 0
+        var stopped = 0
+        val vm = viewModel {
+            flow {
+                started++
+                try {
+                    emit(summary)
+                    awaitCancellation()
+                } finally {
+                    stopped++
+                }
+            }
+        }
+        vm.onIntent(TodayIntent.Refresh)
+        assertEquals(1, started)
+        vm.onIntent(TodayIntent.StopObserving)
+        assertEquals(1, stopped)
+        vm.onIntent(TodayIntent.Refresh)
+        assertEquals(2, started)
+        vm.onIntent(TodayIntent.StopObserving)
+        assertEquals(2, stopped)
     }
 
     @Test

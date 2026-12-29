@@ -21,8 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import coil3.compose.AsyncImage
 import com.sun.daily_photo_share_android.core.designsystem.DailyIcons
 import com.sun.daily_photo_share_android.core.designsystem.DailyTheme
 import com.sun.daily_photo_share_android.core.designsystem.components.DailyButton
@@ -52,7 +53,7 @@ fun TodayScreen(
 ) {
     val summary = state.summary
     when {
-        summary != null -> TodayContent(summary, onIntent, modifier)
+        summary != null -> TodayContent(summary, state.error, onIntent, modifier)
         state.error != null -> ErrorContent({ onIntent(TodayIntent.Refresh) }, modifier)
         else -> LoadingContent(modifier)
     }
@@ -61,6 +62,7 @@ fun TodayScreen(
 @Composable
 private fun TodayContent(
     summary: TodaySummary,
+    error: TodayError?,
     onIntent: (TodayIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -75,6 +77,19 @@ private fun TodayContent(
             text = summary.date.toString(),
             style = MaterialTheme.typography.headlineMedium,
         )
+
+        if (error != null) {
+            Text(
+                text = stringResource(R.string.today_error_stale),
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            DailyTonalButton(
+                text = stringResource(R.string.today_action_retry),
+                onClick = { onIntent(TodayIntent.Refresh) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
 
         Card(modifier = Modifier.fillMaxWidth()) {
             Column(
@@ -144,7 +159,7 @@ private fun lastShareText(lastShare: ShareRecord?, today: LocalDate): String {
     }
 }
 
-/** Placeholder tiles showing the capture time (no image loading). */
+/** Recent photos loaded from their MediaStore content URIs. */
 @Composable
 private fun RecentPhotosRow(photos: List<MediaPhoto>, modifier: Modifier = Modifier) {
     Row(
@@ -162,11 +177,11 @@ private fun RecentPhotosRow(photos: List<MediaPhoto>, modifier: Modifier = Modif
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = formatTime(photo.takenAt),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+                    AsyncImage(
+                        model = photo.uri.value,
+                        contentDescription = photo.displayName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize(),
                     )
                 }
             } else {
