@@ -8,5 +8,6 @@
     <string name="today_action_capture">拍照</string>
     <string name="today_action_share_line">選圖傳 LINE</string>
     <string name="today_error_load">無法載入資料</string>
+    <string name="today_error_stale">更新失敗，目前顯示上次成功載入的資料</string>
     <string name="today_action_retry">重試</string>
 </resources>

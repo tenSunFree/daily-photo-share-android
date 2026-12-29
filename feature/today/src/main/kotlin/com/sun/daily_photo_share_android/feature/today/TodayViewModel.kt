@@ -29,11 +29,15 @@ class TodayViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
-    // No init block: the screen sends Refresh on every resume, which covers the first display,
-    // returning from another screen, and returning after the calendar date has changed.
+    // Observation is started and stopped by the route lifecycle.
     fun onIntent(intent: TodayIntent) {
         when (intent) {
             TodayIntent.Refresh -> load()
+            TodayIntent.StopObserving -> {
+                loadJob?.cancel()
+                loadJob = null
+            }
+
             TodayIntent.CaptureClicked -> _effects.trySend(TodayEffect.NavigateToCamera)
             TodayIntent.SelectPhotosForLineClicked ->
                 _effects.trySend(TodayEffect.NavigateToGallerySelection)
